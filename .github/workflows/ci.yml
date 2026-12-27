@@ -31,3 +31,13 @@ jobs:
           status=$?
           set -e
           test "$status" -eq 2
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          target: fixtures/clean-skill
+          fail-under: "90"
+          comment: "false"
