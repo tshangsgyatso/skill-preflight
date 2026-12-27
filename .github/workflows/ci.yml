@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - name: CLI smoke test
+        run: |
+          node dist/cli.js fixtures/clean-skill --no-color
+          node dist/cli.js fixtures/clean-skill --format json > /tmp/clean.json
+          set +e
+          node dist/cli.js fixtures/download-execute --format markdown --fail-under 70
+          status=$?
+          set -e
+          test "$status" -eq 2
