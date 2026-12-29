@@ -1,13 +1,18 @@
 # skill-preflight
 
+[![Release](https://img.shields.io/github/v/release/tshangsgyatso/skill-preflight)](https://github.com/tshangsgyatso/skill-preflight/releases/latest)
+[![CI](https://github.com/tshangsgyatso/skill-preflight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tshangsgyatso/skill-preflight/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Web inspector](https://img.shields.io/badge/web-inspector-111111)](https://skill-preflight.apps.grok.bot)
+
 **See what an Agent Skill will run before you install it.**
 
 Agent Skills are folders of instructions (`SKILL.md`) plus optional scripts, hooks, and install lifecycle files. Claude Code, Cursor, Codex, OpenCode, and `npx skills add` will load them with your permissions. skill-preflight is a 10-second, zero-execution inspector: it reads the package as text, scores the risk, and shows the exact `file:line` of every finding.
 
 ```bash
-npx skill-preflight ./my-skill
-npx skill-preflight https://github.com/owner/repo/tree/main/skills/my-skill
-npx skill-preflight https://skills.sh/owner/repo/my-skill
+npx github:tshangsgyatso/skill-preflight ./my-skill
+npx github:tshangsgyatso/skill-preflight https://github.com/owner/repo/tree/main/skills/my-skill
+npx github:tshangsgyatso/skill-preflight https://skills.sh/owner/repo/my-skill
 ```
 
 No skill file is executed. Remote targets are downloaded as a GitHub tarball, extracted, and scanned.
@@ -43,24 +48,26 @@ Scan     1 files  ·  7 ms  ·  zero execution
 
 ```bash
 # Local skill directory
-npx skill-preflight ./skills/pdf-processing
+npx github:tshangsgyatso/skill-preflight ./skills/pdf-processing
 
 # GitHub repo, branch, or subdirectory
-npx skill-preflight https://github.com/owner/repo
-npx skill-preflight owner/repo/skill-name
+npx github:tshangsgyatso/skill-preflight https://github.com/owner/repo
+npx github:tshangsgyatso/skill-preflight owner/repo/skill-name
 
 # skills.sh listing
-npx skill-preflight https://www.skills.sh/owner/repo/skill-name
+npx github:tshangsgyatso/skill-preflight https://www.skills.sh/owner/repo/skill-name
 
 # CI gate
-npx skill-preflight ./skills/pdf-processing --fail-under 70
+npx github:tshangsgyatso/skill-preflight ./skills/pdf-processing --fail-under 70
 
 # Shareable audit
-npx skill-preflight ./skills/pdf-processing --format markdown
-npx skill-preflight ./skills/pdf-processing --format json
+npx github:tshangsgyatso/skill-preflight ./skills/pdf-processing --format markdown
+npx github:tshangsgyatso/skill-preflight ./skills/pdf-processing --format json
 ```
 
 Requires Node.js 20+.
+
+skill-preflight is not published to npm. The `skill-preflight` name on npm belongs to a different project, so install straight from GitHub with `npx github:tshangsgyatso/skill-preflight`, or clone the repo and run `npm install && npm run build && node dist/cli.js <target>`.
 
 ## What it checks
 
@@ -154,6 +161,13 @@ npm test
 npm run build
 node dist/cli.js fixtures/clean-skill
 ```
+
+## More from Gyatso Tshangs
+
+- [agent-doctor](https://github.com/tshangsgyatso/agent-doctor) — one-command diagnostics for MCP server configs, Claude/Cursor/Codex/Windsurf setups, and leaked secrets
+- [Interaction Patterns](https://interaction-patterns.apps.grok.bot) — 12 interactive post-chat AI UX patterns with copyable React, TypeScript, and Tailwind code
+- [Agent Rewind](https://agent-rewind.apps.grok.bot) — replay an AI agent trace, approve or reject steps, rewind and compare Branch A/B forks
+- [Knowly Type](https://knowlytype.com) — AI voice input for iOS, macOS, and Windows
 
 ## License
 
