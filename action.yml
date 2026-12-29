@@ -1,0 +1,66 @@
+name: skill-preflight
+description: Zero-execution pre-install security and behavior inspector for AI Agent Skills
+author: Gyatso Tshangs
+branding:
+  icon: shield
+  color: blue
+inputs:
+  target:
+    description: Local skill directory, GitHub URL, or skills.sh URL
+    required: false
+    default: "."
+  skill:
+    description: Optional skill name when the target repo contains multiple skills
+    required: false
+    default: ""
+  format:
+    description: Report format written to the log (markdown or terminal)
+    required: false
+    default: markdown
+  fail-under:
+    description: Fail the job when the Preflight Safety Score is below this value
+    required: false
+    default: "70"
+  comment:
+    description: Comment the Markdown report on the pull request when a token is available
+    required: false
+    default: "true"
+  github-token:
+    description: Token used to comment on pull requests
+    required: false
+    default: ${{ github.token }}
+outputs:
+  score:
+    description: Preflight Safety Score from 0 to 100
+  risk:
+    description: Risk badge (LOW, MODERATE, HIGH, CRITICAL)
+  findings:
+    description: Number of findings
+  report:
+    description: Markdown audit report
+runs:
+  using: composite
+  steps:
+    - name: Ensure skill-preflight is built
+      shell: bash
+      run: |
+        set -euo pipefail
+        ACTION_PATH="${{ github.action_path }}"
+        if [ ! -f "$ACTION_PATH/dist/cli.js" ] || [ ! -f "$ACTION_PATH/dist/action.js" ]; then
+          if [ -f "$ACTION_PATH/package-lock.json" ]; then
+            npm ci --prefix "$ACTION_PATH"
+          else
+            npm install --prefix "$ACTION_PATH"
+          fi
+          npm run build --prefix "$ACTION_PATH"
+        fi
+    - name: Run skill-preflight
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_SKILL: ${{ inputs.skill }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_UNDER: ${{ inputs.fail-under }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: node "${{ github.action_path }}/dist/action.js"

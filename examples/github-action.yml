@@ -1,0 +1,22 @@
+# Example consumer workflow. Copy into a skills repository.
+# Do not place this file under .github/workflows in skill-preflight itself:
+# the v0.1.0 tag is published after the first release.
+name: skill-preflight
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: tshangsgyatso/skill-preflight@v0.1.0
+        with:
+          target: "."
+          fail-under: "70"
+          comment: "true"
