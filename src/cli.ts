@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
 import { inspect } from "./inspect.js";
 import { renderJson } from "./report/json.js";
 import { renderMarkdown } from "./report/markdown.js";
@@ -119,8 +121,18 @@ function isFormat(value: string): value is OutputFormat {
   return value === "terminal" || value === "json" || value === "markdown";
 }
 
-const isDirectRun = process.argv[1] && /(?:^|[\\/])cli\.(?:js|ts)$/.test(process.argv[1]);
-if (isDirectRun) {
+function isDirectRun(): boolean {
+  if (!process.argv[1]) return false;
+  // npx and npm link invoke the bin through a symlink named "skill-preflight",
+  // so compare real paths instead of matching the file name.
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return /(?:^|[\\/])cli\.(?:js|ts)$/.test(process.argv[1]);
+  }
+}
+
+if (isDirectRun()) {
   main().then((code) => {
     process.exitCode = code;
   });
